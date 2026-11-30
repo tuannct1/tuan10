@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="#171022"
     android:fitsSystemWindows="true"
-    tools:context=".MainActivity2">
+    tools:context=".activity.MusicListActivity">
 
     <TextView
         android:id="@+id/tvHeaderTitle"

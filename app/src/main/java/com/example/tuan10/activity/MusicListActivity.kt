@@ -1,16 +1,12 @@
-package com.example.tuan10
+package com.example.tuan10.activity
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.ComponentName
 import android.content.ContentUris
-import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.IBinder
 import android.provider.MediaStore
 import android.view.View
 import android.widget.Toast
@@ -21,14 +17,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.example.tuan10.service.MyService
+import com.example.tuan10.model.Song
+import com.example.tuan10.adapter.MyAdapter
 import com.example.tuan10.databinding.ActivityMain2Binding
+import com.example.tuan10.repository.MusicRepository
 
-class MainActivity2 : AppCompatActivity() {
+class MusicListActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMain2Binding
     private lateinit var adapter: MyAdapter
     private var songList: List<Song> = emptyList()
-    private var currentSong: Song? = null
      private val requestPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
             if (isGranted) {
@@ -68,11 +67,10 @@ class MainActivity2 : AppCompatActivity() {
         adapter = MyAdapter(
             songList = songList,
             ::openPlayerScreen,
-            onMoreClick = { selectedSong ->
-                Toast.makeText(this, "Bài hát: ${selectedSong.title}", Toast.LENGTH_SHORT).show()
-            }
         )
         binding.rvSongs.adapter = adapter
+        //Nạp dữ liệu vào repo
+
 
         //Kiểm tra quyền nếu đã có thì load songs lên giao diện
         if (ContextCompat.checkSelfPermission(this, getAudioPermission()) == PackageManager.PERMISSION_GRANTED) {
@@ -86,19 +84,15 @@ class MainActivity2 : AppCompatActivity() {
         }
     }
     @RequiresApi(Build.VERSION_CODES.O)
-    private fun openPlayerScreen(song: Song) {
-        currentSong = song
-        // Cập nhật tên bài hát lên thanh Mini Player
-        binding.tvMiniTitle.text = song.title
-        binding.tvMiniArtist.text = song.artist
+    private fun openPlayerScreen(index: Int) {
 
         // Chuyển sang màn hình phát nhạc đĩa xoay
-        val intent = Intent(this, MainActivity::class.java).apply {
-            putExtra("SONG_TITLE", song.title)
-            putExtra("SONG_ARTIST", song.artist)
-        }
+        val intent = Intent(this, PlayerActivity::class.java)
+        MusicRepository.currentIndex = index
+
         val intent2 = Intent(this, MyService::class.java).apply {
-            data = song.uri
+            action = "LOAD"
+            data = songList[index].uri
         }
         startForegroundService(intent2)
         startActivity(intent)
@@ -109,6 +103,7 @@ class MainActivity2 : AppCompatActivity() {
         songList = loadSongsFromDevice()
         adapter.updateSongs(songList)
         binding.tvSongCount.text = "${songList.size} bài hát"
+        MusicRepository.songList = songList
     }
 
     private fun loadSongsFromDevice(): List<Song> {
@@ -125,7 +120,8 @@ class MainActivity2 : AppCompatActivity() {
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
-            MediaStore.Audio.Media.ARTIST
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.DURATION
         )
 
         // Chỉ lấy file nhạc thực sự và có độ dài >= 10 giây (10.000 ms)
@@ -136,7 +132,7 @@ class MainActivity2 : AppCompatActivity() {
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
             val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-
+            val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
                 val title = cursor.getString(titleCol) ?: "Không rõ tên bài hát"
@@ -146,6 +142,7 @@ class MainActivity2 : AppCompatActivity() {
                 } else {
                     rawArtist
                 }
+                val duration = cursor.getInt(durationCol)
 
                 // Tạo Uri chuẩn để MediaPlayer phát được trên mọi đời Android
                 val audioUri = ContentUris.withAppendedId(
@@ -157,7 +154,8 @@ class MainActivity2 : AppCompatActivity() {
                     Song(
                         title = title,
                         artist = artist,
-                        uri = audioUri
+                        uri = audioUri,
+                        duration = duration
                     )
                 )
             }
@@ -181,4 +179,5 @@ class MainActivity2 : AppCompatActivity() {
         } else {
             Manifest.permission.READ_EXTERNAL_STORAGE
         }
+
 }

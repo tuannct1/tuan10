@@ -1,20 +1,25 @@
-package com.example.tuan10
+package com.example.tuan10.adapter
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.tuan10.databinding.ItemSongBinding
+import com.example.tuan10.model.Song
+import com.example.tuan10.model.getAlbumArtFromUri
 
+@SuppressLint("StaticFieldLeak")
+private lateinit var context : Context
 class MyAdapter(
     private var songList: List<Song>,
-    private val onItemClick: (Song) -> Unit,
-    private val onMoreClick: ((Song) -> Unit)? = null
+    private val onItemClick: (Int) -> Unit,
 ) : RecyclerView.Adapter<MyAdapter.SongViewHolder>() {
 
     class SongViewHolder(val binding: ItemSongBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SongViewHolder {
+        context = parent.context
         val binding = ItemSongBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
@@ -28,14 +33,15 @@ class MyAdapter(
 
         holder.binding.tvItemTitle.text = song.title
         holder.binding.tvItemArtist.text = song.artist
-        holder.binding.ivItemCover.setImageResource(R.drawable.ic_launcher_background)
+        holder.binding.ivItemCover.setImageBitmap(
+            getAlbumArtFromUri(
+                context,
+                song.uri
+            )
+        )
 
         holder.itemView.setOnClickListener {
-            onItemClick(song)
-        }
-
-        holder.binding.btnItemMore.setOnClickListener {
-            onMoreClick?.invoke(song)
+            onItemClick(position)
         }
     }
 
@@ -46,4 +52,5 @@ class MyAdapter(
         songList = newList
         notifyDataSetChanged()
     }
+
 }

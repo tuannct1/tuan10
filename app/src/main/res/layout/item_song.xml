@@ -40,7 +40,7 @@
         android:textSize="15sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@id/tvItemArtist"
-        app:layout_constraintEnd_toStartOf="@id/btnItemMore"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/cardThumb"
         app:layout_constraintTop_toTopOf="@id/cardThumb"
         app:layout_constraintVertical_chainStyle="packed"
@@ -60,17 +60,5 @@
         app:layout_constraintStart_toStartOf="@id/tvItemTitle"
         app:layout_constraintTop_toBottomOf="@id/tvItemTitle"
         tools:text="Trịnh Thiên Ân, ViruSs • 5:19" />
-
-    <ImageButton
-        android:id="@+id/btnItemMore"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="Tùy chọn"
-        android:src="@drawable/ic_more"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:tint="#A49CB0" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
