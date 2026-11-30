@@ -12,7 +12,6 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -28,9 +27,10 @@ class MusicListActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMain2Binding
     private lateinit var adapter: MyAdapter
     private var songList: List<Song> = emptyList()
+    //Xin quyền hiện thị danh sách bài hát
      private val requestPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (isGranted) {
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { permissible ->
+            if (permissible) {
                 binding.layoutPermission.visibility = View.GONE
                 loadAndShowSongs()
             } else {
@@ -38,9 +38,10 @@ class MusicListActivity : AppCompatActivity() {
                 Toast.makeText(this, "Cần cấp quyền để hiển thị nhạc trong máy", Toast.LENGTH_SHORT).show()
             }
         }
+    //Xin quyền hiện thị thông báo
     private val notificationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
-            if (!isGranted) {
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { permissible ->
+            if (!permissible) {
                 Toast.makeText(
                     this,
                     "Bạn sẽ không thấy thông báo điều khiển nhạc",
@@ -49,7 +50,6 @@ class MusicListActivity : AppCompatActivity() {
             }
         }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -63,6 +63,7 @@ class MusicListActivity : AppCompatActivity() {
 
         //Yêu cầu quyền được gửi thông báo
         requestNotificationPermission()
+
         //Khởi tạo dapter
         adapter = MyAdapter(
             songList = songList,
@@ -70,7 +71,6 @@ class MusicListActivity : AppCompatActivity() {
         )
         binding.rvSongs.adapter = adapter
         //Nạp dữ liệu vào repo
-
 
         //Kiểm tra quyền nếu đã có thì load songs lên giao diện
         if (ContextCompat.checkSelfPermission(this, getAudioPermission()) == PackageManager.PERMISSION_GRANTED) {
@@ -82,18 +82,23 @@ class MusicListActivity : AppCompatActivity() {
         binding.btnGrantPermission.setOnClickListener {
             requestPermissionLauncher.launch(getAudioPermission())
         }
+        //Test vòng đời
+        binding.btnSearch.setOnClickListener {
+            val intent = Intent(this, MainActivity::class.java)
+            startActivity(intent)
+        }
     }
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun openPlayerScreen(index: Int) {
 
-        // Chuyển sang màn hình phát nhạc đĩa xoay
+        //Tạo intent để start PlayActivity
         val intent = Intent(this, PlayerActivity::class.java)
         MusicRepository.currentIndex = index
 
+        //Tạo intent để start Service
         val intent2 = Intent(this, MyService::class.java).apply {
-            action = "LOAD"
             data = songList[index].uri
         }
+
         startForegroundService(intent2)
         startActivity(intent)
     }
@@ -162,6 +167,8 @@ class MusicListActivity : AppCompatActivity() {
         }
         return songList
     }
+
+    //Kiểm tra xem app đã có quyền chưa nếu chưa thì  xin quyền thông báo
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
@@ -173,11 +180,12 @@ class MusicListActivity : AppCompatActivity() {
             }
         }
     }
+
+    //Lấy quyến đọc audio theo API
     private fun getAudioPermission(): String =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Manifest.permission.READ_MEDIA_AUDIO
         } else {
             Manifest.permission.READ_EXTERNAL_STORAGE
         }
-
 }

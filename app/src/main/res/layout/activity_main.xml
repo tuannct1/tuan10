@@ -20,7 +20,6 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Thu nhỏ"
             android:src="@drawable/ic_arrow_down"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -59,7 +58,6 @@
             android:layout_height="40dp"
             android:layout_marginEnd="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Nhạc chờ"
             android:src="@drawable/ic_ringtone"
             app:layout_constraintBottom_toBottomOf="@id/btnBack"
             app:layout_constraintEnd_toStartOf="@id/btnMore"
@@ -71,7 +69,6 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Tùy chọn khác"
             android:src="@drawable/ic_more"
             app:layout_constraintBottom_toBottomOf="@id/btnBack"
             app:layout_constraintEnd_toEndOf="parent"
@@ -95,10 +92,8 @@
                 android:id="@+id/ivDiscCover"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:contentDescription="Ảnh bìa đĩa nhạc"
                 android:scaleType="centerCrop"
                 tools:src="@tools:sample/backgrounds/scenic" />
-
         </com.google.android.material.card.MaterialCardView>
 
         <ImageButton
@@ -106,7 +101,6 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Chia sẻ"
             android:src="@drawable/ic_share"
             app:layout_constraintBottom_toBottomOf="@id/tvArtist"
             app:layout_constraintStart_toStartOf="parent"
@@ -152,7 +146,6 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Yêu thích"
             android:src="@drawable/ic_favorite"
             app:layout_constraintBottom_toBottomOf="@id/tvArtist"
             app:layout_constraintEnd_toEndOf="parent"
@@ -182,6 +175,7 @@
             android:text="0:04"
             android:textColor="#A49CB0"
             android:textSize="12sp"
+            android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@id/btnPlayPause"
             app:layout_constraintStart_toStartOf="parent" />
 
@@ -192,16 +186,15 @@
             android:text="5:19"
             android:textColor="#A49CB0"
             android:textSize="12sp"
+            android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="@id/tvCurrentTime"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- ==================== CỤM ĐIỀU KHIỂN PHÁT NHẠC ==================== -->
         <ImageButton
             android:id="@+id/btnShuffle"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Phát ngẫu nhiên"
             android:src="@drawable/ic_shuffle"
             app:layout_constraintBottom_toBottomOf="@id/btnPlayPause"
             app:layout_constraintEnd_toStartOf="@id/btnPrev"
@@ -215,7 +208,6 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Bài trước"
             android:src="@drawable/ic_prev"
             app:layout_constraintBottom_toBottomOf="@id/btnPlayPause"
             app:layout_constraintEnd_toStartOf="@id/btnPlayPause"
@@ -240,7 +232,6 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Bài tiếp theo"
             android:src="@drawable/ic_next"
             app:layout_constraintBottom_toBottomOf="@id/btnPlayPause"
             app:layout_constraintEnd_toStartOf="@id/btnRepeat"
@@ -253,7 +244,6 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Lặp lại"
             android:src="@drawable/ic_repeat"
             app:layout_constraintBottom_toBottomOf="@id/btnPlayPause"
             app:layout_constraintEnd_toEndOf="parent"
@@ -261,13 +251,11 @@
             app:layout_constraintTop_toTopOf="@id/btnPlayPause"
             app:tint="#A49CB0" />
 
-        <!-- ==================== HÀNG TIỆN ÍCH DƯỚI CÙNG ==================== -->
         <ImageButton
             android:id="@+id/btnComment"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Bình luận"
             android:src="@drawable/ic_comment"
             app:layout_constraintBottom_toBottomOf="@id/tvQuality"
             app:layout_constraintEnd_toStartOf="@id/btnAddPlaylist"
@@ -281,7 +269,6 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Thêm vào danh sách"
             android:src="@drawable/ic_add_playlist"
             app:layout_constraintBottom_toBottomOf="@id/tvQuality"
             app:layout_constraintEnd_toStartOf="@id/tvQuality"
@@ -323,7 +310,6 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Danh sách phát"
             android:src="@drawable/ic_queue"
             app:layout_constraintBottom_toBottomOf="@id/tvQuality"
             app:layout_constraintEnd_toEndOf="parent"

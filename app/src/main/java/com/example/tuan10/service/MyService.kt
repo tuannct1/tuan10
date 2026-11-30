@@ -15,11 +15,9 @@ import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Binder
 import android.os.Build
+import android.os.Bundle
 import android.os.IBinder
 import android.util.Log
-import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.toBitmap
 import com.example.tuan10.R
 import com.example.tuan10.model.getAlbumArtFromUri
 import com.example.tuan10.repository.MusicRepository
@@ -32,15 +30,17 @@ class MyService : Service() {
     private lateinit var player: MediaPlayer
     private lateinit var mediaSession: MediaSession
     private lateinit var thumbnail: Bitmap
+    private var latestStartId = 0
 
     inner class LocalBinder : Binder() {
+
         fun getService(): MyService = this@MyService
     }
 
     private val localBinder = LocalBinder()
 
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate() {
+        Log.d("TAG", "Service -> onCreate()")
         super.onCreate()
         player = MediaPlayer()
         player.setOnPreparedListener {
@@ -49,37 +49,32 @@ class MyService : Service() {
             updateNotification()
             updatePlaybackState(PlaybackState.STATE_PLAYING)
         }
+        player.setOnCompletionListener {
+            stopSelf(latestStartId)
+        }
         mediaSession = MediaSession(this, "MediaService")
         updateCallBack()
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        intent?.data?.let { uri ->   // nạp bài: mỗi lần chọn bài
-             getAlbumArtFromUri(this, uri)?.let { thumbnail = it }
-        }
 
-        startMusicForeground()
-        when (intent?.action) {
+        Log.d("TAG", "Service -> onStartCommand()")
+        latestStartId = startId
             //Lấy uri rồi chạy bài hát
-            "LOAD" -> intent.data?.let { uri ->
-                loadAndPlay(uri)
-            }
+        intent?.data?.let { uri ->
+            getAlbumArtFromUri(this, uri)?.let { thumbnail = it }
+            loadAndPlay(uri)
 
-            "PAUSE" -> {
-                pause()
-            }
-
-            "PLAY" -> {
-                playOrResume()
-            }
         }
+        startMusicForeground()
         return START_STICKY
     }
 
-    override fun onBind(intent: Intent): IBinder = localBinder
+    override fun onBind(intent: Intent): IBinder {
+        Log.d("TAG", "Service -> onBind()")
+        return localBinder
+    }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     @SuppressLint("ForegroundServiceType")
     private fun startMusicForeground() {
         // Tạo channel cấu hình thông báo
@@ -87,9 +82,6 @@ class MyService : Service() {
                 NotificationChannel("music", "MusicApp", NotificationManager.IMPORTANCE_LOW)
             val manager = getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
-
-        // Tạo thông báo
-
         // Khởi động Foreground
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(1, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -98,7 +90,12 @@ class MyService : Service() {
         }
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        Log.d("TAG", "Service -> onUnbind()")
+        return super.onUnbind(intent)
+    }
     override fun onDestroy() {
+        Log.d("TAG", "Service -> onDestroy()")
         player.release()
         mediaSession.release()
         super.onDestroy()
@@ -107,6 +104,7 @@ class MyService : Service() {
         if (!player.isPlaying) {
             player.start()
             updatePlaybackState(PlaybackState.STATE_PLAYING)
+            notifyStateChanged()
         }
     }
     fun seekTo(number : Int){
@@ -123,13 +121,15 @@ class MyService : Service() {
         if (player.isPlaying) {
             player.pause()
             updatePlaybackState(PlaybackState.STATE_PAUSED)
+            notifyStateChanged()
         }
     }
     fun updateMetadata() {
+        val song = MusicRepository.getCurrentSong()
+
         val metadata = MediaMetadata.Builder()
-            .putString(MediaMetadata.METADATA_KEY_TITLE, "TITLE từ metadata")
-            .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, "Tên bài hát")
-            .putString(MediaMetadata.METADATA_KEY_ARTIST, "Tên ca sĩ")
+            .putString(MediaMetadata.METADATA_KEY_TITLE, song?.title ?: "Bài hát")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, song?.artist ?: "Ca sĩ")
             .putLong(MediaMetadata.METADATA_KEY_DURATION, player.duration.toLong())
             .build()
         mediaSession.setMetadata(metadata)
@@ -146,9 +146,14 @@ class MyService : Service() {
                 PlaybackState.ACTION_SKIP_TO_PREVIOUS or
                 PlaybackState.ACTION_SKIP_TO_NEXT
             )
+            .addCustomAction(PlaybackState.CustomAction.Builder("ACTION_CLOSE", "Đóng",
+                R.drawable.cancel_svgrepo_com__1_
+            ).build())
             .build()
         mediaSession.setPlaybackState(playbackState)
     }
+
+    //Set callback cho các nút bấm ở thông báo
     fun updateCallBack(){
         mediaSession.setCallback(object : MediaSession.Callback() {
             override fun onPlay() = playOrResume()
@@ -156,8 +161,13 @@ class MyService : Service() {
             override fun onSeekTo(pos: Long) = seekTo(pos.toInt())
             override fun onSkipToNext() = playNextSong()
             override fun onSkipToPrevious() = playPreviousSong()
+            override fun onCustomAction(action: String, extras: Bundle?) {
+                stopSelf(latestStartId)
+            }
         })
     }
+
+    //Sử dụng flow để đồng bôj thời gian chạy với màn hình play
     suspend fun demSo(): Flow<Int> = flow {
         while (player.currentPosition <= player.duration){
             emit(player.currentPosition)
@@ -171,13 +181,14 @@ class MyService : Service() {
         player.prepareAsync()
     }
     fun playNextSong(){
-        MusicRepository.getNextSong()?.uri?.let {
+        MusicRepository.getNextSong()?.uri?.let { uri ->
             Log.d("TAG", "abc")
-            loadAndPlay(it)
+            loadAndPlay(uri)
            MusicRepository.getCurrentSong()?.uri?.let { uri->
                getAlbumArtFromUri(this, uri)?.let { thumbnail = it }
             }
         }
+        notifyStateChanged()
     }
     fun playPreviousSong(){
         MusicRepository.getPreviousSong()?.uri?.let {
@@ -187,18 +198,14 @@ class MyService : Service() {
                 getAlbumArtFromUri(this, uri)?.let { thumbnail = it }
             }
         }
+        notifyStateChanged()
     }
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun updateNotification() {
         getSystemService(NotificationManager::class.java).notify(1, buildNotification())
     }
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun buildNotification(): Notification {
-        val song = MusicRepository.getCurrentSong()
         return Notification.Builder(this, "music")
-            .setSmallIcon(R.drawable.ic_launcher_background)
-            .setContentTitle(song?.title ?: "Bài hát")
-            .setContentText(song?.artist ?: "Ca sĩ")
+            .setSmallIcon(R.drawable.ic_ringtone)
             .setLargeIcon(thumbnail)
             .setOngoing(true)
             .setStyle(
@@ -207,5 +214,14 @@ class MyService : Service() {
                     .setShowActionsInCompactView(0, 1)
             )
             .build()
+    }
+    private fun notifyStateChanged() {
+        val intent = Intent("ACTION_STATE_CHANGED").setPackage(packageName)
+        sendBroadcast(intent)
+    }
+
+    override fun onRebind(intent: Intent?) {
+        Log.d("TAG", "Service -> onRebind()")
+        super.onRebind(intent)
     }
 }
