@@ -21,6 +21,7 @@ import com.example.tuan10.model.Song
 import com.example.tuan10.adapter.MyAdapter
 import com.example.tuan10.databinding.ActivityMain2Binding
 import com.example.tuan10.repository.MusicRepository
+import com.example.tuan10.service.MyService2
 
 class MusicListActivity : AppCompatActivity() {
 
@@ -70,7 +71,6 @@ class MusicListActivity : AppCompatActivity() {
             ::openPlayerScreen,
         )
         binding.rvSongs.adapter = adapter
-        //Nạp dữ liệu vào repo
 
         //Kiểm tra quyền nếu đã có thì load songs lên giao diện
         if (ContextCompat.checkSelfPermission(this, getAudioPermission()) == PackageManager.PERMISSION_GRANTED) {
@@ -100,6 +100,8 @@ class MusicListActivity : AppCompatActivity() {
         }
 
         startForegroundService(intent2)
+
+
         startActivity(intent)
     }
 

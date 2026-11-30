@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 class PlayerActivity : AppCompatActivity() {
     private var myService : MyService?=  null
     private var countJob : Job? = null
-    private val stateReceiver = MyReceiver(::updateUI)
+    private val stateReceiver = MyReceiver(::updateUI, ::stop)
 
     //Tạo connection để khỏi tạo service
     private val connection = object : ServiceConnection {
@@ -149,6 +149,9 @@ class PlayerActivity : AppCompatActivity() {
         } else {
             service.playOrResume()
         }
+    }
+    fun stop(){
+        myService?.pause()
     }
 
     //Đồng bộ trạng thái tắt bật bài hát ở UI

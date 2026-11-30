@@ -56,7 +56,23 @@
         <service
             android:name=".service.MyService2"
             android:enabled="true"
-            android:exported="true"></service>
+            android:exported="true" />
+
+        <activity
+            android:name="com.example.demo.MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name="com.example.demo.ForegroundService"
+            android:enabled="true"
+            android:exported="true" />
+        <service
+            android:name="com.example.demo.BackgroundService"
+            android:enabled="true"
+            android:exported="true">
+
+        </service>
     </application>
 
 </manifest>
