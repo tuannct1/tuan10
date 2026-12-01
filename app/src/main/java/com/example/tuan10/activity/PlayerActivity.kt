@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -54,12 +55,16 @@ class PlayerActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        val filter = IntentFilter().apply {
+            addAction("ACTION_STATE_CHANGED")
+            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        }
 
         //Đắng kí 1 receiver để đồng bộ nút bấm vào giao diện khi thay đổi trên thông báo
         ContextCompat.registerReceiver(
             this,
             stateReceiver,
-            IntentFilter("ACTION_STATE_CHANGED"),
+            filter,
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
 
