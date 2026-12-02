@@ -21,7 +21,6 @@ import com.example.tuan10.model.Song
 import com.example.tuan10.adapter.MyAdapter
 import com.example.tuan10.databinding.ActivityMain2Binding
 import com.example.tuan10.repository.MusicRepository
-import com.example.tuan10.service.MyService2
 
 class MusicListActivity : AppCompatActivity() {
 
@@ -29,7 +28,7 @@ class MusicListActivity : AppCompatActivity() {
     private lateinit var adapter: MyAdapter
     private var songList: List<Song> = emptyList()
     //Xin quyền hiện thị danh sách bài hát
-     private val requestPermissionLauncher =
+     private val audioPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { permissible ->
             if (permissible) {
                 binding.layoutPermission.visibility = View.GONE
@@ -44,9 +43,7 @@ class MusicListActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { permissible ->
             if (!permissible) {
                 Toast.makeText(
-                    this,
-                    "Bạn sẽ không thấy thông báo điều khiển nhạc",
-                    Toast.LENGTH_SHORT
+                    this, "Bạn sẽ không thấy thông báo điều khiển nhạc", Toast.LENGTH_SHORT
                 ).show()
             }
         }
@@ -72,16 +69,17 @@ class MusicListActivity : AppCompatActivity() {
         )
         binding.rvSongs.adapter = adapter
 
+        //Set sự kiện cho xin quyền
+        binding.btnGrantPermission.setOnClickListener {
+            audioPermissionLauncher.launch(getAudioPermission())
+        }
+
         //Kiểm tra quyền nếu đã có thì load songs lên giao diện
         if (ContextCompat.checkSelfPermission(this, getAudioPermission()) == PackageManager.PERMISSION_GRANTED) {
             binding.layoutPermission.visibility = View.GONE
             loadAndShowSongs()
         }
 
-        //Set sự kiện cho xin quyền
-        binding.btnGrantPermission.setOnClickListener {
-            requestPermissionLauncher.launch(getAudioPermission())
-        }
         //Test vòng đời
         binding.btnSearch.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
@@ -101,7 +99,6 @@ class MusicListActivity : AppCompatActivity() {
 
         startForegroundService(intent2)
 
-
         startActivity(intent)
     }
 
@@ -110,6 +107,8 @@ class MusicListActivity : AppCompatActivity() {
         songList = loadSongsFromDevice()
         adapter.updateSongs(songList)
         binding.tvSongCount.text = "${songList.size} bài hát"
+
+        //Lưu list bài hát vào repo
         MusicRepository.songList = songList
     }
 
@@ -144,11 +143,13 @@ class MusicListActivity : AppCompatActivity() {
                 val id = cursor.getLong(idCol)
                 val title = cursor.getString(titleCol) ?: "Không rõ tên bài hát"
                 val rawArtist = cursor.getString(artistCol)
+
                 val artist = if (rawArtist.isNullOrBlank() || rawArtist == "<unknown>") {
                     "Nghệ sĩ không xác định"
                 } else {
                     rawArtist
                 }
+
                 val duration = cursor.getInt(durationCol)
 
                 // Tạo Uri chuẩn để MediaPlayer phát được trên mọi đời Android
@@ -173,10 +174,7 @@ class MusicListActivity : AppCompatActivity() {
     //Kiểm tra xem app đã có quyền chưa nếu chưa thì  xin quyền thông báo
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                this, Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-
+            val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             if (!granted) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }

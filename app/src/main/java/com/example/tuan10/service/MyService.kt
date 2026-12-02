@@ -40,18 +40,23 @@ class MyService : Service() {
     private val localBinder = LocalBinder()
 
     override fun onCreate() {
-        Log.d("TAG", "Service -> onCreate()")
         super.onCreate()
+        Log.d("TAG", "Service -> onCreate()")
+
         player = MediaPlayer()
+
         player.setOnPreparedListener {
             it.start()
             updateMetadata()
             updateNotification()
             updatePlaybackState(PlaybackState.STATE_PLAYING)
         }
+
+        //Set sự kiệ khi player phát hiết nhạc
         player.setOnCompletionListener {
             stopSelf(latestStartId)
         }
+
         mediaSession = MediaSession(this, "MediaService")
         updateCallBack()
     }
@@ -66,6 +71,7 @@ class MyService : Service() {
             loadAndPlay(uri)
 
         }
+
         startMusicForeground()
         return START_STICKY
     }
@@ -78,22 +84,25 @@ class MyService : Service() {
     @SuppressLint("ForegroundServiceType")
     private fun startMusicForeground() {
         // Tạo channel cấu hình thông báo
-            val channel =
-                NotificationChannel("music", "MusicApp", NotificationManager.IMPORTANCE_LOW)
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+        val channel =
+            NotificationChannel("music", "MusicApp", NotificationManager.IMPORTANCE_LOW)
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(channel)
+
         // Khởi động Foreground
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(1, buildNotification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } else {
             startForeground(1, buildNotification())
         }
+
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
         Log.d("TAG", "Service -> onUnbind()")
         return super.onUnbind(intent)
     }
+
     override fun onDestroy() {
         Log.d("TAG", "Service -> onDestroy()")
         player.release()
@@ -147,6 +156,9 @@ class MyService : Service() {
                 PlaybackState.ACTION_SKIP_TO_NEXT
             )
             .addCustomAction(PlaybackState.CustomAction.Builder("ACTION_CLOSE", "Đóng",
+                R.drawable.ic_repeat
+            ).build())
+            .addCustomAction(PlaybackState.CustomAction.Builder("ACTION_CLOSE", "Đóng",
                 R.drawable.cancel_svgrepo_com__1_
             ).build())
             .build()
@@ -162,6 +174,7 @@ class MyService : Service() {
             override fun onSkipToNext() = playNextSong()
             override fun onSkipToPrevious() = playPreviousSong()
             override fun onCustomAction(action: String, extras: Bundle?) {
+                pause()
                 stopSelf(latestStartId)
             }
         })
@@ -174,7 +187,11 @@ class MyService : Service() {
             delay(1000L.milliseconds)
         }
     }
+
+    //Lấy status của player
     fun getPlayStatus(): Boolean = player.isPlaying
+
+    //set nguồn và prepare nhạc
     fun loadAndPlay(uri: Uri){
         player.reset()
         player.setDataSource(this,uri)
@@ -215,6 +232,7 @@ class MyService : Service() {
             )
             .build()
     }
+    //Gửi broadcast nếu thay đổi phía thông báo
     private fun notifyStateChanged() {
         val intent = Intent("ACTION_STATE_CHANGED").setPackage(packageName)
         sendBroadcast(intent)

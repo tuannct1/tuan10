@@ -27,6 +27,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class PlayerActivity : AppCompatActivity() {
+    private lateinit var binding : ActivityMainBinding
     private var myService : MyService?=  null
     private var countJob : Job? = null
     private val stateReceiver = MyReceiver(::updateUI, ::stop)
@@ -44,7 +45,7 @@ class PlayerActivity : AppCompatActivity() {
             myService = null
         }
     }
-    private lateinit var binding : ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -55,6 +56,7 @@ class PlayerActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        //Tạo intentfilet để đón action
         val filter = IntentFilter().apply {
             addAction("ACTION_STATE_CHANGED")
             addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
@@ -115,11 +117,6 @@ class PlayerActivity : AppCompatActivity() {
             setupSongInfo()
         }
     }
-    //Hàm format time để đổi mini giây thành text đúng định dạng
-    private fun formatTime(ms: Int): String {
-        val s = ms /1000
-        return "%d:%02d".format(s / 60, s % 60)
-    }
 
     //Set up thông tin khi mở màn hình
     private fun setupSongInfo() {
@@ -178,5 +175,11 @@ class PlayerActivity : AppCompatActivity() {
         countJob?.cancel()
         unregisterReceiver(stateReceiver)
         unbindService(connection)
+    }
+
+    //Hàm format time để đổi mini giây thành text đúng định dạng
+    private fun formatTime(ms: Int): String {
+        val s = ms /1000
+        return "%d:%02d".format(s / 60, s % 60)
     }
 }
